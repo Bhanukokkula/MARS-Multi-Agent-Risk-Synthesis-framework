@@ -1,0 +1,135 @@
+{
+  "schema": {
+    "description": "Labeled events for MARS backtesting. Each event asks: as of `as_of` (using only data available on or before that date), did the company's risk direction over the following period turn out to be increasing, decreasing, or stable? `label` is the VERIFIED actual outcome, not a prediction.",
+    "fields": {
+      "ticker": "string - stock ticker symbol, e.g. 'AAPL'.",
+      "as_of": "string - ISO 8601 date (YYYY-MM-DD). MARS is run as-of this date; agents only use data available on or before it (no future leakage).",
+      "label": "string - one of 'increasing' | 'decreasing' | 'stable'. The independently VERIFIED outcome for the period following as_of (e.g. a subsequent filing showing deterioration/improvement, a credit rating action, a risk that materialized or didn't). Must be backed by a checkable source.",
+      "description": "string, optional - human-readable note on what happened and how the label was determined (and its source).",
+      "example": "bool, optional, default false - true marks a PLACEHOLDER row used only to smoke-test the harness. NOT a real labeled event. Must be absent or false for real events."
+    }
+  },
+  "notes": "These 20 events were independently researched and verified (web search against public records/news/SEC filings) before being added - none are invented. Two coverage caveats apply to every row, confirmed against the live providers: (1) NewsSentinel abstains for all of them - NewsAPI's free tier only serves articles from roughly the past month, so these as_of dates (2018-2023) return zero articles regardless of ticker. (2) EarningsAnalyst abstains for all tickers - Finnhub's /stock/transcripts/list returns HTTP 403 on the current plan. So results below reflect FilingAnalyst + MacroMonitor only, not all four agents. An earlier draft also included SIVB, SBNY, FRC, and WE (all 'increasing'), but these were dropped: they are delisted and absent from SEC's current company_tickers.json, so EDGAR's CIK lookup fails and FilingAnalyst abstains too - leaving only the ticker-agnostic MacroMonitor signal, which cannot meaningfully test company-specific reasoning.",
+  "events": [
+    {
+      "ticker": "BBBY",
+      "as_of": "2022-06-30",
+      "label": "increasing",
+      "description": "Bed Bath & Beyond's Q1 FY2022 results (reported 2022-06-28) showed a steep comparable-sales decline; CEO Mark Tritton was terminated 2022-06-29 and the dividend/buybacks were suspended - all on or before as_of. The company filed for Chapter 11 bankruptcy in April 2023."
+    },
+    {
+      "ticker": "CVNA",
+      "as_of": "2022-06-30",
+      "label": "increasing",
+      "description": "Carvana's Q1 2022 results (reported 2022-05-05) showed a large widening net loss amid a deteriorating used-car market, and the stock had fallen sharply from its 2021 highs by as_of. Distress deepened through 2022, culminating in a debt restructuring in 2023 (see the separate CVNA 2023-07-31 'decreasing' event)."
+    },
+    {
+      "ticker": "PTON",
+      "as_of": "2022-01-31",
+      "label": "increasing",
+      "description": "On 2022-01-20, reports that Peloton was halting Bike and Tread production due to slumping demand caused a sharp single-day stock drop, on top of an already steep decline from its early-2021 highs - all before as_of. The CEO was replaced the following month."
+    },
+    {
+      "ticker": "HTZ",
+      "as_of": "2020-02-28",
+      "label": "increasing",
+      "description": "Hertz entered 2020 with a heavily leveraged balance sheet (~$17B debt, declining fleet residual values, lingering overhang from a 2018 SEC settlement). The week ending 2020-02-28 was the worst week for U.S. equities since 2008, driven by COVID-19 fears, compounding the existing leverage risk. Hertz filed for Chapter 11 on 2020-05-22."
+    },
+    {
+      "ticker": "META",
+      "as_of": "2023-02-28",
+      "label": "decreasing",
+      "description": "On Meta's 2023-02-01 Q4/FY2022 earnings call, Zuckerberg declared 2023 the 'Year of Efficiency' (cost discipline following the Nov-2022 layoffs of ~11,000 employees). By as_of, the stock had already risen substantially from its Nov-2022 lows, reflecting the market's positive read on this de-risking signal."
+    },
+    {
+      "ticker": "NFLX",
+      "as_of": "2023-01-31",
+      "label": "decreasing",
+      "description": "Netflix's Q4 2022 earnings (reported 2023-01-19) showed a subscriber re-acceleration - about 7.7M net adds vs. guidance of ~4.6M, ending the year at 230.7M subscribers - after 2022's rare subscriber losses. Shares rose roughly 6% in after-hours trading on the report, before as_of."
+    },
+    {
+      "ticker": "GE",
+      "as_of": "2021-06-30",
+      "label": "decreasing",
+      "description": "In March 2021 GE agreed to combine GE Capital Aviation Services (GECAS) with AerCap, a deal expected to substantially pay down GE's debt; this was disclosed in the Q1 2021 10-Q (filed ~April-May 2021), before as_of. GE's stock had roughly doubled off its 2020 pandemic low by as_of, reflecting market anticipation of the deleveraging (the deal closed and the related ~$25B debt tender were executed in November 2021, after this as_of - so as of 2021-06-30 the signal is an announced, market-validated plan rather than completed deleveraging)."
+    },
+    {
+      "ticker": "DAL",
+      "as_of": "2021-06-30",
+      "label": "decreasing",
+      "description": "By mid-2021, vaccine rollout drove a sharp recovery in U.S. air travel demand (TSA throughput approaching pre-pandemic levels), and Delta's Q1 2021 10-Q (filed ~April-May 2021) showed sequential revenue improvement and reduced cash burn versus 2020 - all before as_of. This recovery trajectory preceded the Delta-variant-driven demand softening that emerged in August 2021."
+    },
+    {
+      "ticker": "CVNA",
+      "as_of": "2023-07-31",
+      "label": "decreasing",
+      "description": "On 2023-07-19, Carvana announced (via 8-K) an agreement with noteholders representing over 90% (~$5.2B) of its senior unsecured notes to restructure debt - reducing total debt outstanding by over $1.2B and cutting annual cash interest expense by over $430M. This was disclosed before as_of."
+    },
+    {
+      "ticker": "AMD",
+      "as_of": "2019-01-31",
+      "label": "decreasing",
+      "description": "AMD's Q4 2018 earnings (reported 2019-01-29) showed revenue slightly below estimates, but the stock rose roughly 10% in after-hours trading on record data-center GPU revenue and strong 2019 guidance (high-single-digit growth driven by Ryzen, EPYC, and the 7nm ramp) - before as_of."
+    },
+    {
+      "ticker": "RCL",
+      "as_of": "2023-01-31",
+      "label": "decreasing",
+      "description": "Low confidence: Royal Caribbean's Q3 2022 10-Q (filed ~November 2022) showed improving booking and load-factor trends versus the mid-2022 trough, and the stock had recovered meaningfully from its July-2022 multi-year low by as_of. The larger confirmation - a 'record Wave Season' and strong 2023 guidance - was reported on RCL's Q4 2022 earnings call on 2023-02-07/08, just after this as_of, so the as-of-date signal is real but thinner than the eventual outcome."
+    },
+    {
+      "ticker": "F",
+      "as_of": "2021-06-30",
+      "label": "decreasing",
+      "description": "Low confidence: Ford unveiled the F-150 Lightning on 2021-05-19, drawing over 100,000 reservations by 2021-06-11; the stock rallied from roughly $11 in early 2021 to roughly $16 by as_of on EV-pivot optimism. This is a strategic-sentiment signal rather than balance-sheet de-risking."
+    },
+    {
+      "ticker": "KO",
+      "as_of": "2019-06-30",
+      "label": "stable",
+      "description": "No major credit-relevant events (bankruptcy, restructuring, rating action, or significant guidance cut) occurred for Coca-Cola in this pre-COVID window; a steady consumer-staples business."
+    },
+    {
+      "ticker": "PG",
+      "as_of": "2019-03-31",
+      "label": "stable",
+      "description": "No major credit-relevant events occurred for Procter & Gamble in this pre-COVID window; a steady consumer-staples business."
+    },
+    {
+      "ticker": "MCD",
+      "as_of": "2018-09-30",
+      "label": "stable",
+      "description": "No major credit-relevant events occurred for McDonald's in this pre-COVID window."
+    },
+    {
+      "ticker": "WMT",
+      "as_of": "2019-06-30",
+      "label": "stable",
+      "description": "No major credit-relevant events occurred for Walmart in this pre-COVID window."
+    },
+    {
+      "ticker": "PEP",
+      "as_of": "2019-03-31",
+      "label": "stable",
+      "description": "No major credit-relevant events occurred for PepsiCo in this pre-COVID window; a steady consumer-staples business."
+    },
+    {
+      "ticker": "CL",
+      "as_of": "2018-06-30",
+      "label": "stable",
+      "description": "No major credit-relevant events occurred for Colgate-Palmolive in this pre-COVID window; a steady consumer-staples business."
+    },
+    {
+      "ticker": "WM",
+      "as_of": "2019-06-30",
+      "label": "stable",
+      "description": "No major credit-relevant events occurred for Waste Management in this pre-COVID window; a low-volatility, utility-like business."
+    },
+    {
+      "ticker": "COST",
+      "as_of": "2019-06-30",
+      "label": "stable",
+      "description": "No major credit-relevant events occurred for Costco in this pre-COVID window; a steady retailer."
+    }
+  ]
+}
